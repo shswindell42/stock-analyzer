@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumTrade | Stock Portfolio & Technical Analyzer</title>
+    <meta name="description" content="Premium real-time technical analysis dashboard for stock portfolios featuring automated RSI, MACD, and SMA indicator alerts.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Vanilla Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Background visual assets -->
+    <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation (Sleek minimalist bar) -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="trending-up" class="logo-icon"></i>
+                </div>
+                <span class="brand-name">QuantumTrade</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="https://github.com" target="_blank" class="nav-item">
+                    <i data-lucide="github"></i>
+                    <span>Repository</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator online"></span>
+                <span class="status-text">Connected</span>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="main-heading">Portfolio Analyzer</h1>
+                    <p class="subtitle" id="sub-heading">Real-time technical indicators, buy/sell scoring, and charting insights.</p>
+                </div>
+                <div class="header-right">
+                    <div class="sync-info">
+                        <i data-lucide="clock" class="icon-small"></i>
+                        <span id="last-updated-time">Updating...</span>
+                    </div>
+                    <button id="btn-refresh-all" class="btn btn-primary" title="Trigger portfolio refresh">
+                        <i data-lucide="refresh-cw" class="btn-icon"></i>
+                        <span>Refresh Portfolio</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Global Insights Metric Cards -->
+            <section class="metrics-grid" aria-label="Portfolio Summary Statistics">
+                <div class="metric-card" id="metric-total">
+                    <div class="metric-header">
+                        <span class="metric-label">Tracked Tickers</span>
+                        <div class="metric-icon-wrapper bg-blue-trans">
+                            <i data-lucide="bar-chart-3" class="text-blue"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value" id="val-total-tickers">-</div>
+                    <div class="metric-footer text-muted">Active in portfolio</div>
+                </div>
+
+                <div class="metric-card" id="metric-buys">
+                    <div class="metric-header">
+                        <span class="metric-label">Buy Signals</span>
+                        <div class="metric-icon-wrapper bg-green-trans">
+                            <i data-lucide="arrow-up-right" class="text-green"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value text-green" id="val-buy-signals">-</div>
+                    <div class="metric-footer text-green">Bullish alignment</div>
+                </div>
+
+                <div class="metric-card" id="metric-sells">
+                    <div class="metric-header">
+                        <span class="metric-label">Sell Signals</span>
+                        <div class="metric-icon-wrapper bg-red-trans">
+                            <i data-lucide="arrow-down-left" class="text-red"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value text-red" id="val-sell-signals">-</div>
+                    <div class="metric-footer text-red">Bearish alignment</div>
+                </div>
+
+                <div class="metric-card" id="metric-holds">
+                    <div class="metric-header">
+                        <span class="metric-label">Hold / Neutral</span>
+                        <div class="metric-icon-wrapper bg-amber-trans">
+                            <i data-lucide="minus" class="text-amber"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value text-amber" id="val-hold-signals">-</div>
+                    <div class="metric-footer text-amber">Consolidation range</div>
+                </div>
+            </section>
+
+            <!-- Dashboard Split Layout -->
+            <div class="dashboard-body">
+                <!-- Left Sidebar: Controls & Ticker Manager -->
+                <section class="controls-panel" aria-label="Portfolio Management">
+                    <div class="glass-panel add-ticker-panel">
+                        <h2>Add Stock Ticker</h2>
+                        <p class="panel-desc">Add a stock symbol to retrieve technical summaries immediately.</p>
+                        
+                        <form id="form-add-ticker" class="add-ticker-form">
+                            <div class="input-group">
+                                <i data-lucide="search" class="input-icon"></i>
+                                <input type="text" id="input-ticker" placeholder="e.g., TSLA, NVDA, AAPL" required autocomplete="off">
+                            </div>
+                            <button type="submit" id="btn-add-ticker" class="btn btn-accent btn-full">
+                                <i data-lucide="plus"></i>
+                                <span>Add to Portfolio</span>
+                            </button>
+                        </form>
+
+                        <div class="popular-suggestions">
+                            <span class="suggestion-label">Quick Add:</span>
+                            <div class="suggestion-pills">
+                                <button class="pill-btn" data-ticker="AAPL">AAPL</button>
+                                <button class="pill-btn" data-ticker="MSFT">MSFT</button>
+                                <button class="pill-btn" data-ticker="NVDA">NVDA</button>
+                                <button class="pill-btn" data-ticker="TSLA">TSLA</button>
+                                <button class="pill-btn" data-ticker="AMD">AMD</button>
+                                <button class="pill-btn" data-ticker="COIN">COIN</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel guide-panel">
+                        <h3>Technical Signals Decoded</h3>
+                        <div class="guide-list">
+                            <div class="guide-item">
+                                <span class="badge badge-buy">BUY</span>
+                                <p>Favorable technical alignments, e.g. SMA20 > SMA50 (Bullish Crossover) or RSI < 30 (Oversold).</p>
+                            </div>
+                            <div class="guide-item">
+                                <span class="badge badge-hold">HOLD</span>
+                                <p>Consolidating range. Divergent indicator flags suggest waiting for clear momentum breakouts.</p>
+                            </div>
+                            <div class="guide-item">
+                                <span class="badge badge-sell">SELL</span>
+                                <p>Bearish alignments, e.g. SMA20 < SMA50 (Death Crossover) or RSI > 70 (Overbought/Exhausted).</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Side: Stocks Grid -->
+                <section class="stocks-panel" aria-label="Tracked Stocks Grid">
+                    <div class="panel-header-bar">
+                        <h2>Active Portfolio Stocks</h2>
+                        <span class="stocks-count" id="lbl-stocks-count">0 stocks</span>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="grid-loading" class="grid-placeholder">
+                        <div class="spinner"></div>
+                        <p>Processing portfolio technical analytics...</p>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="grid-empty" class="grid-placeholder hidden">
+                        <i data-lucide="folder-open" class="empty-icon"></i>
+                        <p>Your portfolio is currently empty.</p>
+                        <p class="empty-sub">Add tickers in the sidebar to run technical models.</p>
+                    </div>
+
+                    <!-- Stock Cards Grid -->
+                    <div id="stocks-grid" class="stocks-grid hidden">
+                        <!-- Dynamic card insertions here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Slide-out Drawer Panel for Stock Technical Detail -->
+    <div id="detail-drawer" class="detail-drawer">
+        <div class="drawer-overlay" id="drawer-overlay"></div>
+        <div class="drawer-content">
+            <header class="drawer-header">
+                <div class="drawer-header-left">
+                    <div class="drawer-title-row">
+                        <h2 id="drawer-ticker">-</h2>
+                        <span id="drawer-signal-badge" class="badge badge-large">-</span>
+                    </div>
+                    <p id="drawer-company-name" class="drawer-subtitle">-</p>
+                </div>
+                <button id="btn-close-drawer" class="btn-close" aria-label="Close details">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+
+            <div class="drawer-body">
+                <!-- Summary price widgets -->
+                <div class="drawer-prices-row">
+                    <div class="drawer-price-widget">
+                        <span class="widget-lbl">Current Price</span>
+                        <div class="widget-val" id="drawer-price">-</div>
+                        <div class="widget-change" id="drawer-change">-</div>
+                    </div>
+                    <div class="drawer-stat-grid">
+                        <div class="drawer-stat-item">
+                            <span class="stat-lbl">Volume</span>
+                            <span class="stat-val" id="drawer-volume">-</span>
+                        </div>
+                        <div class="drawer-stat-item">
+                            <span class="stat-lbl">52W High</span>
+                            <span class="stat-val" id="drawer-52high">-</span>
+                        </div>
+                        <div class="drawer-stat-item">
+                            <span class="stat-lbl">52W Low</span>
+                            <span class="stat-val" id="drawer-52low">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab system or stack of charts -->
+                <div class="charts-section">
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h3>Price & Moving Averages</h3>
+                            <span class="chart-desc">180-day Closing Price with 20-day (yellow) & 50-day (purple) SMA curves.</span>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="chart-price"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h3>Relative Strength Index (RSI)</h3>
+                            <span class="chart-desc">14-day momentum boundary chart. Region below 30 is oversold; above 70 is overbought.</span>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="chart-rsi"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corporate Fundamentals -->
+                <section class="fundamentals-section" aria-label="Corporate Fundamentals">
+                    <h3>Corporate Fundamentals</h3>
+                    <div class="fundamentals-grid">
+                        <div class="fun-card" id="card-profit-margin">
+                            <span class="fun-lbl">Profit Margin</span>
+                            <span class="fun-val" id="drawer-profit-margin">-</span>
+                        </div>
+                        <div class="fun-card" id="card-revenue-growth">
+                            <span class="fun-lbl">Revenue Growth</span>
+                            <span class="fun-val" id="drawer-revenue-growth">-</span>
+                        </div>
+                        <div class="fun-card" id="card-earnings-growth">
+                            <span class="fun-lbl">Earnings Growth</span>
+                            <span class="fun-val" id="drawer-earnings-growth">-</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detailed Indicator Diagnostics -->
+                <section class="diagnostics-section" aria-label="Technical Analysis Details">
+                    <h3>Technical Indicator Readings</h3>
+                    <div class="diagnostics-grid">
+                        <!-- SMA -->
+                        <div class="diag-card">
+                            <div class="diag-icon-row">
+                                <i data-lucide="activity" class="text-blue"></i>
+                                <h4>SMA Trend Analysis</h4>
+                            </div>
+                            <div class="diag-metrics">
+                                <div class="diag-metric-row">
+                                    <span>SMA 20</span>
+                                    <span id="diag-sma20" class="mono">-</span>
+                                </div>
+                                <div class="diag-metric-row">
+                                    <span>SMA 50</span>
+                                    <span id="diag-sma50" class="mono">-</span>
+                                </div>
+                            </div>
+                            <div class="diag-footer">
+                                <span class="badge" id="diag-sma-badge">-</span>
+                                <p id="diag-sma-text">-</p>
+                            </div>
+                        </div>
+
+                        <!-- RSI -->
+                        <div class="diag-card">
+                            <div class="diag-icon-row">
+                                <i data-lucide="gauge" class="text-purple"></i>
+                                <h4>RSI Momentum</h4>
+                            </div>
+                            <div class="diag-metrics">
+                                <div class="diag-metric-row">
+                                    <span>RSI (14)</span>
+                                    <span id="diag-rsi" class="mono">-</span>
+                                </div>
+                                <div class="diag-metric-row">
+                                    <span>Condition</span>
+                                    <span id="diag-rsi-cond">-</span>
+                                </div>
+                            </div>
+                            <div class="diag-footer">
+                                <span class="badge" id="diag-rsi-badge">-</span>
+                                <p id="diag-rsi-text">-</p>
+                            </div>
+                        </div>
+
+                        <!-- MACD -->
+                        <div class="diag-card">
+                            <div class="diag-icon-row">
+                                <i data-lucide="bar-chart-2" class="text-cyan"></i>
+                                <h4>MACD Divergence</h4>
+                            </div>
+                            <div class="diag-metrics">
+                                <div class="diag-metric-row">
+                                    <span>MACD Value</span>
+                                    <span id="diag-macd" class="mono">-</span>
+                                </div>
+                                <div class="diag-metric-row">
+                                    <span>Signal Line</span>
+                                    <span id="diag-macd-sig" class="mono">-</span>
+                                </div>
+                            </div>
+                            <div class="diag-footer">
+                                <span class="badge" id="diag-macd-badge">-</span>
+                                <p id="diag-macd-text">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notifications system -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Init Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
