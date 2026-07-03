@@ -13,3 +13,7 @@ wheels/
 *.db
 
 .antigravitycli/
+
+infra/.terraform/
+*.tfstate
+*.tfstate.backup
