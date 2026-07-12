@@ -70,7 +70,7 @@ async def trigger_refresh(background_tasks: BackgroundTasks):
     Manually triggers the background update job to fetch fresh market data 
     for all tickers in the portfolio.
     """
-    background_tasks.add_task(update_all_tickers)
+    background_tasks.add_task(update_all_tickers, force=True)
     return {
         "status": "success", 
         "message": "Manual portfolio update triggered. Fetching latest market data in background."

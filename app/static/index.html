@@ -13,6 +13,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Marked (Markdown Parser) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <!-- Vanilla Stylesheet -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -235,6 +237,40 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- AI Agent Insights -->
+                <section class="ai-insights-section" aria-label="AI Analyst Insights" style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 20px;">
+                    <div class="glass-panel ai-summary-panel" style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                        <div class="ai-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <i data-lucide="sparkles" class="text-cyan"></i>
+                            <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">AI Technical Consensus</h3>
+                        </div>
+                        <p id="drawer-ai-summary" class="ai-summary-text" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">Analyzing technical indicators...</p>
+                    </div>
+
+                    <div class="glass-panel ai-research-panel" style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                        <div class="ai-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <i data-lucide="brain-circuit" class="text-purple"></i>
+                            <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">AI Fundamental Research</h3>
+                        </div>
+                        <div class="ai-split-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="ai-column ai-bull-col" style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(150, 85%, 42%, 0.03); border: 1px solid hsla(150, 85%, 42%, 0.1);">
+                                <div class="col-header text-green" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
+                                    <i data-lucide="trending-up" style="width: 16px; height: 16px;"></i>
+                                    <h4 style="margin: 0; font-size: 0.9rem;">Bull Case</h4>
+                                </div>
+                                <div id="drawer-ai-bull" class="ai-case-list" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Researching growth drivers...</div>
+                            </div>
+                            <div class="ai-column ai-bear-col" style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(356, 85%, 53%, 0.03); border: 1px solid hsla(356, 85%, 53%, 0.1);">
+                                <div class="col-header text-red" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
+                                    <i data-lucide="trending-down" style="width: 16px; height: 16px;"></i>
+                                    <h4 style="margin: 0; font-size: 0.9rem;">Bear Case</h4>
+                                </div>
+                                <div id="drawer-ai-bear" class="ai-case-list" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Researching risk factors...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- Tab system or stack of charts -->
                 <div class="charts-section">

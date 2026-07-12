@@ -42,3 +42,15 @@ resource "azurerm_cognitive_account_project" "stock-analyzer" {
     type = "SystemAssigned"
   }
 }
+
+resource "azurerm_cognitive_deployment" "gpt-54-nano" {
+  name                 = "gpt-5.4-nano"
+  cognitive_account_id = azurerm_cognitive_account.stock-analyzer-ai.id
+  model {
+    format = "OpenAI"
+    name   = "gpt-5.4-nano"
+  }
+  sku {
+    name = "Standard"
+  }
+}

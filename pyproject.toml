@@ -9,5 +9,7 @@ dependencies = [
     "uvicorn[standard]",
     "yfinance",
     "pandas",
-    "numpy"
+    "numpy",
+    "azure-ai-projects",
+    "azure-identity",
 ]

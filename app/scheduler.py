@@ -1,3 +1,4 @@
+from app.database import get_portfolio_out_of_sync
 import asyncio
 import logging
 import yfinance as yf
@@ -5,6 +6,7 @@ from datetime import datetime
 import pandas as pd
 from app.database import get_portfolio, save_analysis, save_history
 from app.indicators import generate_signals
+from app.agents import get_indicator_summary, get_bull_bear_case
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("scheduler")
@@ -83,6 +85,15 @@ async def fetch_and_analyze_ticker(ticker: str) -> bool:
             # Generate technical analysis and signals
             ta_results = generate_signals(df)
             
+            # Call AI agents to perform technical summary and bull/bear research in parallel 
+            agent_summary_task = asyncio.to_thread(get_indicator_summary, ticker, ta_results)
+            agent_bull_bear_task = asyncio.to_thread(get_bull_bear_case, ticker, company_name)
+            
+            agent_summary, agent_bull_bear = await asyncio.gather(
+                agent_summary_task,
+                agent_bull_bear_task
+            )
+            
             # Build database update payload
             analysis_payload = {
                 "ticker": ticker,
@@ -106,6 +117,8 @@ async def fetch_and_analyze_ticker(ticker: str) -> bool:
                 "profit_margin": profit_margin,
                 "earnings_growth": earnings_growth,
                 "revenue_growth": revenue_growth,
+                "agent_summary": agent_summary,
+                "agent_bull_bear": agent_bull_bear,
                 "updated_at": datetime.now().isoformat()
             }
             
@@ -135,13 +148,17 @@ async def fetch_and_analyze_ticker(ticker: str) -> bool:
             logger.error(f"Failed to analyze ticker {ticker}: {e}", exc_info=True)
             return False
 
-async def update_all_tickers() -> int:
+async def update_all_tickers(force=False) -> int:
     """
     Fetches all tickers in the portfolio database and updates them.
     Returns the number of successfully updated tickers.
     """
     logger.info("Starting background portfolio refresh job...")
-    portfolio = await asyncio.to_thread(get_portfolio)
+    if force:
+        portfolio = await asyncio.to_thread(get_portfolio)
+    else:
+        portfolio = await asyncio.to_thread(get_portfolio_out_of_sync)
+        
     if not portfolio:
         logger.info("No tickers found in portfolio database.")
         return 0

@@ -42,6 +42,11 @@ const elements = {
     drawer52high: document.getElementById('drawer-52high'),
     drawer52low: document.getElementById('drawer-52low'),
     
+    // AI Insights
+    drawerAiSummary: document.getElementById('drawer-ai-summary'),
+    drawerAiBullContent: document.getElementById('drawer-ai-bull'),
+    drawerAiBearContent: document.getElementById('drawer-ai-bear'),
+    
     // Fundamentals Drawer
     drawerProfitMargin: document.getElementById('drawer-profit-margin'),
     drawerRevenueGrowth: document.getElementById('drawer-revenue-growth'),
@@ -384,6 +389,9 @@ async function openDetailDrawer(ticker) {
     elements.drawerSignalBadge.className = `badge badge-large ${badgeClass}`;
     elements.drawerSignalBadge.innerText = stock.summary_signal || 'PENDING';
     
+    // Setup AI Agent insights
+    populateAiInsights(stock);
+    
     // Setup detailed diagnostics text
     renderDiagnostics(stock);
     
@@ -412,6 +420,69 @@ function closeDetailDrawer() {
     if (state.charts.rsi) {
         state.charts.rsi.destroy();
         state.charts.rsi = null;
+    }
+}
+
+function renderMarkdownBullets(text) {
+    if (!text) return '<p class="text-muted" style="margin:0;">No details compiled.</p>';
+    const lines = text.split('\n');
+    let html = '<ul style="margin:0;">';
+    let hasBullets = false;
+    for (let line of lines) {
+        line = line.trim();
+        if (line.startsWith('*') || line.startsWith('-')) {
+            const content = line.substring(1).trim();
+            let formattedContent = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html += `<li>${formattedContent}</li>`;
+            hasBullets = true;
+        }
+    }
+    html += '</ul>';
+    if (!hasBullets) {
+        return text.split('\n').filter(l => l.trim()).map(l => `<p style="margin-bottom:8px;">${l.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
+    }
+    return html;
+}
+
+function populateAiInsights(stock) {
+    const summary = stock.agent_summary || 'No AI indicators summary compiled yet. Trigger a refresh to generate insights.';
+    elements.drawerAiSummary.innerHTML = typeof marked !== 'undefined' ? marked.parse(summary) : summary;
+    
+    const bullBearText = stock.agent_bull_bear;
+    if (!bullBearText) {
+        elements.drawerAiBullContent.innerHTML = '<p class="text-muted" style="margin:0;">No bullish insights available.</p>';
+        elements.drawerAiBearContent.innerHTML = '<p class="text-muted" style="margin:0;">No bearish insights available.</p>';
+        return;
+    }
+    
+    let bullText = '';
+    let bearText = '';
+    const lowerText = bullBearText.toLowerCase();
+    const bullIdx = lowerText.indexOf('bull case');
+    const bearIdx = lowerText.indexOf('bear case');
+    
+    if (bullIdx !== -1 && bearIdx !== -1) {
+        if (bullIdx < bearIdx) {
+            bullText = bullBearText.substring(bullIdx + 9, bearIdx);
+            bearText = bullBearText.substring(bearIdx + 9);
+        } else {
+            bearText = bullBearText.substring(bearIdx + 9, bullIdx);
+            bullText = bullBearText.substring(bullIdx + 9);
+        }
+    } else {
+        bullText = bullBearText;
+        bearText = '';
+    }
+    
+    bullText = bullText.replace(/^[#\s\-*:]+/g, '').trim();
+    bearText = bearText.replace(/^[#\s\-*:]+/g, '').trim();
+    
+    if (typeof marked !== 'undefined') {
+        elements.drawerAiBullContent.innerHTML = marked.parse(bullText);
+        elements.drawerAiBearContent.innerHTML = marked.parse(bearText || 'No bearish points compiled.');
+    } else {
+        elements.drawerAiBullContent.innerHTML = renderMarkdownBullets(bullText);
+        elements.drawerAiBearContent.innerHTML = renderMarkdownBullets(bearText || 'No bearish points compiled.');
     }
 }
 

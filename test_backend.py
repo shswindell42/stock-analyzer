@@ -102,6 +102,8 @@ class TestStockAnalyzer(unittest.TestCase):
             "profit_margin": 0.2575,
             "earnings_growth": 0.1850,
             "revenue_growth": 0.1420,
+            "agent_summary": "Strong indicators summary",
+            "agent_bull_bear": "### Bull Case\n* Point\n\n### Bear Case\n* Point",
             "updated_at": datetime.now().isoformat()
         }
         
@@ -120,6 +122,19 @@ class TestStockAnalyzer(unittest.TestCase):
         self.assertAlmostEqual(goog_data["profit_margin"], 0.2575)
         self.assertAlmostEqual(goog_data["earnings_growth"], 0.1850)
         self.assertAlmostEqual(goog_data["revenue_growth"], 0.1420)
+        self.assertEqual(goog_data["agent_summary"], "Strong indicators summary")
+        self.assertEqual(goog_data["agent_bull_bear"], "### Bull Case\n* Point\n\n### Bear Case\n* Point")
+        
+        # 4. Test retrieving single ticker analysis
+        from app.database import get_ticker_analysis
+        goog_cache = get_ticker_analysis("GOOG")
+        self.assertIsNotNone(goog_cache)
+        self.assertEqual(goog_cache["ticker"], "GOOG")
+        self.assertEqual(goog_cache["company_name"], "Alphabet Inc.")
+        self.assertEqual(goog_cache["agent_summary"], "Strong indicators summary")
+        
+        # Test non-existent ticker query
+        self.assertIsNone(get_ticker_analysis("XYZ"))
 
     def test_indicator_calculations(self):
         # Create a series of dummy prices (100 days ascending linearly)

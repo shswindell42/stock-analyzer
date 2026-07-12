@@ -1,7 +1,7 @@
 import sqlite3
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 DB_PATH = "stock_analyzer.db"
 
@@ -48,6 +48,8 @@ def init_db():
             profit_margin REAL,
             earnings_growth REAL,
             revenue_growth REAL,
+            agent_summary TEXT,
+            agent_bull_bear TEXT,
             updated_at TIMESTAMP,
             FOREIGN KEY (ticker) REFERENCES portfolio(ticker) ON DELETE CASCADE
         )
@@ -66,6 +68,12 @@ def init_db():
     if "revenue_growth" not in existing_columns:
         cursor.execute("ALTER TABLE analysis_cache ADD COLUMN revenue_growth REAL")
         print("Database Migration: Added column revenue_growth to analysis_cache.")
+    if "agent_summary" not in existing_columns:
+        cursor.execute("ALTER TABLE analysis_cache ADD COLUMN agent_summary TEXT")
+        print("Database Migration: Added column agent_summary to analysis_cache.")
+    if "agent_bull_bear" not in existing_columns:
+        cursor.execute("ALTER TABLE analysis_cache ADD COLUMN agent_bull_bear TEXT")
+        print("Database Migration: Added column agent_bull_bear to analysis_cache.")
     
     # 3. Price History Cache Table (for charts)
     cursor.execute("""
@@ -100,6 +108,26 @@ def get_portfolio():
     portfolio = [dict(row) for row in rows]
     conn.close()
     return portfolio
+
+def get_portfolio_out_of_sync(days=1):
+    """Retrieves tickers whose cached analysis is older than the specified number of days."""
+    expiry_date = datetime.now() - timedelta(days=days)
+    expiry_str = expiry_date.strftime('%Y-%m-%d %H:%M:%S')
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("""
+        SELECT ticker FROM analysis_cache
+        WHERE updated_at < ? AND updated_at IS NOT NULL
+        ORDER BY updated_at ASC
+    """, (expiry_str,))
+    
+    rows = cursor.fetchall()
+    expired_tickers = [dict(row) for row in rows]
+    conn.close()
+    
+    return expired_tickers
 
 def add_ticker(ticker: str):
     """Adds a new stock ticker to the portfolio."""
@@ -147,6 +175,11 @@ def remove_ticker(ticker: str):
 
 def save_analysis(data: dict):
     """Saves or updates technical analysis results for a stock."""
+    # Ensure new agent keys are present in dictionary to prevent SQLite binding errors
+    db_data = data.copy()
+    db_data.setdefault("agent_summary", None)
+    db_data.setdefault("agent_bull_bear", None)
+    
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -155,18 +188,20 @@ def save_analysis(data: dict):
                 ticker, company_name, current_price, daily_change, daily_change_percent,
                 volume, fifty_two_week_high, fifty_two_week_low, sma_20, sma_50, sma_signal,
                 rsi_14, rsi_signal, macd, macd_signal, macd_hist, macd_signal_type,
-                summary_signal, profit_margin, earnings_growth, revenue_growth, updated_at
+                summary_signal, profit_margin, earnings_growth, revenue_growth,
+                agent_summary, agent_bull_bear, updated_at
             ) VALUES (
                 :ticker, :company_name, :current_price, :daily_change, :daily_change_percent,
                 :volume, :fifty_two_week_high, :fifty_two_week_low, :sma_20, :sma_50, :sma_signal,
                 :rsi_14, :rsi_signal, :macd, :macd_signal, :macd_hist, :macd_signal_type,
-                :summary_signal, :profit_margin, :earnings_growth, :revenue_growth, :updated_at
+                :summary_signal, :profit_margin, :earnings_growth, :revenue_growth,
+                :agent_summary, :agent_bull_bear, :updated_at
             )
-        """, data)
+        """, db_data)
         conn.commit()
         success = True
     except Exception as e:
-        print(f"Error saving analysis for {data.get('ticker')}: {e}")
+        print(f"Error saving analysis for {db_data.get('ticker')}: {e}")
         success = False
     finally:
         conn.close()
@@ -180,7 +215,8 @@ def get_all_analyses():
         SELECT p.ticker, a.company_name, a.current_price, a.daily_change, a.daily_change_percent,
                a.volume, a.fifty_two_week_high, a.fifty_two_week_low, a.sma_20, a.sma_50, a.sma_signal,
                a.rsi_14, a.rsi_signal, a.macd, a.macd_signal, a.macd_hist, a.macd_signal_type,
-               a.summary_signal, a.profit_margin, a.earnings_growth, a.revenue_growth, a.updated_at
+               a.summary_signal, a.profit_margin, a.earnings_growth, a.revenue_growth,
+               a.agent_summary, a.agent_bull_bear, a.updated_at
         FROM portfolio p
         LEFT JOIN analysis_cache a ON p.ticker = a.ticker
         ORDER BY p.ticker ASC
@@ -236,3 +272,22 @@ def get_history(ticker: str):
     history = [dict(row) for row in rows]
     conn.close()
     return history
+
+def get_ticker_analysis(ticker: str):
+    """Retrieves cached technical analysis details for a single ticker."""
+    ticker = ticker.strip().upper()
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT ticker, company_name, current_price, daily_change, daily_change_percent,
+               volume, fifty_two_week_high, fifty_two_week_low, sma_20, sma_50, sma_signal,
+               rsi_14, rsi_signal, macd, macd_signal, macd_hist, macd_signal_type,
+               summary_signal, profit_margin, earnings_growth, revenue_growth,
+               agent_summary, agent_bull_bear, updated_at
+        FROM analysis_cache
+        WHERE ticker = ?
+    """, (ticker,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
