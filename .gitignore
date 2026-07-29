@@ -18,3 +18,5 @@ infra/.terraform/
 *.tfstate
 *.tfstate.backup
 .env
+
+*.zip
