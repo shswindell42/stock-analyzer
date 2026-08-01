@@ -191,5 +191,45 @@ class TestStockAnalyzer(unittest.TestCase):
         self.assertIsInstance(signals["summary_signal"], str)
         self.assertIn(signals["summary_signal"], ["STRONG BUY", "BUY", "HOLD", "SELL", "STRONG SELL"])
 
+    def test_research_reports_db_and_workflow(self):
+        from app.database import (
+            create_research_report,
+            get_research_report_by_id,
+            get_all_research_reports,
+            delete_research_report
+        )
+        from app.research_workflow import run_research_workflow
+        
+        # 1. Create a research report entry in DB
+        prompt = "Research semiconductor stock trends and memory chip demand"
+        report_id = create_research_report(prompt)
+        self.assertIsNotNone(report_id)
+        
+        # 2. Check initial report details
+        report = get_research_report_by_id(report_id)
+        self.assertIsNotNone(report)
+        self.assertEqual(report["prompt"], prompt)
+        self.assertEqual(report["status"], "PROCESSING")
+        
+        # 3. Execute background research workflow
+        run_research_workflow(report_id, prompt)
+        
+        # 4. Verify report has completed and contains content
+        updated_report = get_research_report_by_id(report_id)
+        self.assertEqual(updated_report["status"], "COMPLETED")
+        self.assertIsNotNone(updated_report["content"])
+        self.assertIn("Semiconductor", updated_report["content"])
+        
+        # 5. List all reports
+        all_reports = get_all_research_reports()
+        self.assertEqual(len(all_reports), 1)
+        self.assertEqual(all_reports[0]["id"], report_id)
+        
+        # 6. Delete report
+        success = delete_research_report(report_id)
+        self.assertTrue(success)
+        self.assertEqual(len(get_all_research_reports()), 0)
+
 if __name__ == "__main__":
     unittest.main()
+

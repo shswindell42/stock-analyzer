@@ -9,7 +9,11 @@ const state = {
         rsi: null
     },
     refreshInterval: null,
-    isRefreshing: false
+    isRefreshing: false,
+    activeView: 'dashboard',
+    reports: [],
+    activeReportId: null,
+    reportsPollingTimer: null
 };
 
 // DOM References
@@ -70,7 +74,30 @@ const elements = {
     diagMacdSig: document.getElementById('diag-macd-sig'),
     diagMacdBadge: document.getElementById('diag-macd-badge'),
     diagMacdText: document.getElementById('diag-macd-text'),
+
+    // Navigation Views
+    navDashboard: document.getElementById('nav-dashboard'),
+    navReports: document.getElementById('nav-reports'),
+    viewDashboard: document.getElementById('view-dashboard'),
+    viewReports: document.getElementById('view-reports'),
     
+    // Research Reports Page
+    formCreateReport: document.getElementById('form-create-report'),
+    inputReportPrompt: document.getElementById('input-report-prompt'),
+    btnSubmitReport: document.getElementById('btn-submit-report'),
+    lblReportsCount: document.getElementById('lbl-reports-count'),
+    reportsLoading: document.getElementById('reports-loading'),
+    reportsEmpty: document.getElementById('reports-empty'),
+    reportsList: document.getElementById('reports-list'),
+    
+    reportViewerEmpty: document.getElementById('report-viewer-empty'),
+    reportViewerContent: document.getElementById('report-viewer-content'),
+    viewerStatusBadge: document.getElementById('viewer-status-badge'),
+    viewerTimestamp: document.getElementById('viewer-timestamp'),
+    viewerTitle: document.getElementById('viewer-title'),
+    viewerBody: document.getElementById('viewer-body'),
+    btnDeleteReport: document.getElementById('btn-delete-report'),
+
     notificationContainer: document.getElementById('notification-container')
 };
 
@@ -166,6 +193,245 @@ async function apiGetTickerHistory(ticker) {
     const res = await fetch(`/api/portfolio/${ticker}/history`);
     if (!res.ok) throw new Error(`Failed to load historical data for ${ticker}.`);
     return await res.json();
+}
+
+async function apiGetReports() {
+    const res = await fetch('/api/reports');
+    if (!res.ok) throw new Error('Failed to load research reports.');
+    return await res.json();
+}
+
+async function apiCreateReport(prompt) {
+    const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Failed to submit research report prompt.');
+    }
+    return await res.json();
+}
+
+async function apiGetReport(id) {
+    const res = await fetch(`/api/reports/${id}`);
+    if (!res.ok) throw new Error(`Failed to load research report #${id}.`);
+    return await res.json();
+}
+
+async function apiDeleteReport(id) {
+    const res = await fetch(`/api/reports/${id}`, {
+        method: 'DELETE'
+    });
+    if (!res.ok) throw new Error(`Failed to delete research report #${id}.`);
+    return await res.json();
+}
+
+// --- Navigation & Research Reports Controller ---
+
+function switchView(viewName) {
+    state.activeView = viewName;
+    if (viewName === 'dashboard') {
+        elements.navDashboard.classList.add('active');
+        elements.navReports.classList.remove('active');
+        elements.viewDashboard.classList.add('active');
+        elements.viewDashboard.style.display = 'block';
+        elements.viewReports.classList.remove('active');
+        elements.viewReports.style.display = 'none';
+        stopReportsPolling();
+    } else if (viewName === 'reports') {
+        elements.navReports.classList.add('active');
+        elements.navDashboard.classList.remove('active');
+        elements.viewReports.classList.add('active');
+        elements.viewReports.style.display = 'block';
+        elements.viewDashboard.classList.remove('active');
+        elements.viewDashboard.style.display = 'none';
+        loadReportsData();
+    }
+}
+
+async function loadReportsData() {
+    try {
+        const reports = await apiGetReports();
+        state.reports = reports;
+        renderReportsList();
+
+        const hasProcessing = reports.some(r => r.status === 'PROCESSING');
+        if (hasProcessing) {
+            startReportsPolling();
+        } else {
+            stopReportsPolling();
+        }
+
+        if (state.activeReportId) {
+            const activeRep = reports.find(r => r.id === state.activeReportId);
+            if (activeRep) {
+                renderReportDetails(activeRep);
+            }
+        }
+    } catch (err) {
+        console.error('Error loading research reports:', err);
+    }
+}
+
+function startReportsPolling() {
+    if (state.reportsPollingTimer) return;
+    state.reportsPollingTimer = setInterval(() => {
+        if (state.activeView === 'reports') {
+            loadReportsData();
+        }
+    }, 3000);
+}
+
+function stopReportsPolling() {
+    if (state.reportsPollingTimer) {
+        clearInterval(state.reportsPollingTimer);
+        state.reportsPollingTimer = null;
+    }
+}
+
+function renderReportsList() {
+    if (!elements.reportsList) return;
+    
+    elements.lblReportsCount.textContent = state.reports.length;
+    
+    if (state.reports.length === 0) {
+        elements.reportsEmpty.style.display = 'flex';
+        elements.reportsList.style.display = 'none';
+        return;
+    }
+    
+    elements.reportsEmpty.style.display = 'none';
+    elements.reportsList.style.display = 'flex';
+    elements.reportsList.innerHTML = '';
+    
+    state.reports.forEach(report => {
+        const item = document.createElement('div');
+        item.className = `report-item ${state.activeReportId === report.id ? 'active' : ''}`;
+        
+        let statusBadgeClass = 'badge-processing';
+        let statusText = 'PROCESSING';
+        if (report.status === 'COMPLETED') {
+            statusBadgeClass = 'badge-completed';
+            statusText = 'COMPLETED';
+        } else if (report.status === 'FAILED') {
+            statusBadgeClass = 'badge-failed';
+            statusText = 'FAILED';
+        }
+
+        const dateStr = report.created_at ? new Date(report.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        
+        item.innerHTML = `
+            <div class="report-item-header">
+                <span class="badge ${statusBadgeClass}">${statusText}</span>
+                <span class="report-item-date">${dateStr}</span>
+            </div>
+            <div class="report-item-prompt">${report.prompt}</div>
+        `;
+        
+        item.addEventListener('click', () => selectReport(report.id));
+        elements.reportsList.appendChild(item);
+    });
+}
+
+async function selectReport(reportId) {
+    state.activeReportId = reportId;
+    renderReportsList();
+    
+    try {
+        const report = await apiGetReport(reportId);
+        renderReportDetails(report);
+    } catch (err) {
+        showToast('Error Loading Report', err.message, 'error');
+    }
+}
+
+function renderReportDetails(report) {
+    if (!report) return;
+    
+    elements.reportViewerEmpty.style.display = 'none';
+    elements.reportViewerContent.style.display = 'flex';
+    
+    elements.viewerTitle.textContent = report.prompt;
+    
+    let statusClass = 'badge-processing';
+    if (report.status === 'COMPLETED') statusClass = 'badge-completed';
+    if (report.status === 'FAILED') statusClass = 'badge-failed';
+    
+    elements.viewerStatusBadge.className = `badge ${statusClass}`;
+    elements.viewerStatusBadge.textContent = report.status;
+    
+    const dateStr = report.completed_at || report.created_at || '';
+    elements.viewerTimestamp.textContent = dateStr ? `Run at: ${new Date(dateStr).toLocaleString()}` : '';
+    
+    if (report.status === 'PROCESSING') {
+        elements.viewerBody.innerHTML = `
+            <div class="spinner-container" style="padding: 40px 0; text-align: center;">
+                <div class="spinner" style="margin: 0 auto 16px;"></div>
+                <p style="color: var(--text-primary); font-weight: 500;">SequentialWorkflow is currently executing trends analysis & market analysis...</p>
+                <small class="text-muted">This page will automatically update when processing finishes.</small>
+            </div>
+        `;
+    } else if (report.status === 'FAILED') {
+        elements.viewerBody.innerHTML = `
+            <div class="error-box" style="padding: 20px; background: var(--red-trans); border-radius: var(--radius-md); color: var(--red);">
+                <h4 style="margin-bottom: 8px;">Workflow Processing Failed</h4>
+                <p>${report.error || 'An unexpected error occurred during execution.'}</p>
+            </div>
+        `;
+    } else if (report.content) {
+        if (typeof marked !== 'undefined' && marked.parse) {
+            elements.viewerBody.innerHTML = marked.parse(report.content);
+        } else {
+            elements.viewerBody.textContent = report.content;
+        }
+    }
+}
+
+async function handleCreateReportSubmit(e) {
+    e.preventDefault();
+    const prompt = elements.inputReportPrompt.value.trim();
+    if (!prompt) return;
+    
+    elements.btnSubmitReport.disabled = true;
+    const btnSpan = elements.btnSubmitReport.querySelector('span');
+    const originalText = btnSpan ? btnSpan.textContent : 'Run Research Workflow';
+    if (btnSpan) btnSpan.textContent = 'Launching...';
+    
+    try {
+        const res = await apiCreateReport(prompt);
+        elements.inputReportPrompt.value = '';
+        showToast('Workflow Started', 'Background SequentialWorkflow initiated for research report.', 'success');
+        
+        await loadReportsData();
+        if (res.report && res.report.id) {
+            selectReport(res.report.id);
+        }
+    } catch (err) {
+        showToast('Failed to Start', err.message, 'error');
+    } finally {
+        elements.btnSubmitReport.disabled = false;
+        if (btnSpan) btnSpan.textContent = originalText;
+    }
+}
+
+async function handleDeleteReportClick() {
+    if (!state.activeReportId) return;
+    const reportId = state.activeReportId;
+    
+    if (!confirm('Are you sure you want to delete this research report?')) return;
+    
+    try {
+        await apiDeleteReport(reportId);
+        showToast('Report Deleted', `Research report #${reportId} removed.`, 'info');
+        state.activeReportId = null;
+        elements.reportViewerContent.style.display = 'none';
+        elements.reportViewerEmpty.style.display = 'flex';
+        await loadReportsData();
+    } catch (err) {
+        showToast('Delete Failed', err.message, 'error');
+    }
 }
 
 // UI Rendering Engine
@@ -827,23 +1093,62 @@ async function handleRefreshAllClick() {
 }
 
 function initEventBindings() {
-    // Submit handler
-    elements.formAddTicker.addEventListener('submit', handleAddTickerSubmit);
+    // Navigation Views tab switching
+    if (elements.navDashboard) {
+        elements.navDashboard.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('dashboard');
+        });
+    }
+    if (elements.navReports) {
+        elements.navReports.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('reports');
+        });
+    }
+
+    // Submit handler for adding ticker
+    if (elements.formAddTicker) {
+        elements.formAddTicker.addEventListener('submit', handleAddTickerSubmit);
+    }
     
     // Refresh button
-    elements.btnRefreshAll.addEventListener('click', handleRefreshAllClick);
+    if (elements.btnRefreshAll) {
+        elements.btnRefreshAll.addEventListener('click', handleRefreshAllClick);
+    }
     
     // Close Drawer bindings
-    elements.btnCloseDrawer.addEventListener('click', closeDetailDrawer);
-    elements.drawerOverlay.addEventListener('click', closeDetailDrawer);
+    if (elements.btnCloseDrawer) elements.btnCloseDrawer.addEventListener('click', closeDetailDrawer);
+    if (elements.drawerOverlay) elements.drawerOverlay.addEventListener('click', closeDetailDrawer);
     
-    // Quick Add Suggester Pills
+    // Quick Add Ticker Suggester Pills
     const sugerPills = document.querySelectorAll('.pill-btn');
     sugerPills.forEach(pill => {
         pill.addEventListener('click', async () => {
             const ticker = pill.dataset.ticker;
             elements.inputTicker.value = ticker;
             await handleAddTickerSubmit();
+        });
+    });
+
+    // Research Report Form Submit
+    if (elements.formCreateReport) {
+        elements.formCreateReport.addEventListener('submit', handleCreateReportSubmit);
+    }
+
+    // Delete Report Button
+    if (elements.btnDeleteReport) {
+        elements.btnDeleteReport.addEventListener('click', handleDeleteReportClick);
+    }
+
+    // Prompt Suggestions Buttons
+    const suggestionBtns = document.querySelectorAll('.btn-suggestion');
+    suggestionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (elements.inputReportPrompt) {
+                elements.inputReportPrompt.value = btn.dataset.prompt;
+                elements.inputReportPrompt.focus();
+            }
         });
     });
 }

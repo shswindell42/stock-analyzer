@@ -89,6 +89,19 @@ def init_db():
         )
     """)
     
+    # 4. Research Reports Table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS research_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            prompt TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'PROCESSING',
+            content TEXT,
+            error TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            completed_at TIMESTAMP
+        )
+    """)
+    
     # Insert some default tickers if portfolio is empty
     cursor.execute("SELECT COUNT(*) FROM portfolio")
     if cursor.fetchone()[0] == 0:
@@ -290,4 +303,71 @@ def get_ticker_analysis(ticker: str):
     row = cursor.fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+# --- Research Reports DB Operations ---
+
+def create_research_report(prompt: str) -> int:
+    """Creates a new research report record with status 'PROCESSING' and returns its ID."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO research_reports (prompt, status)
+        VALUES (?, 'PROCESSING')
+    """, (prompt.strip(),))
+    report_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return report_id
+
+def update_research_report(report_id: int, status: str, content: str = None, error: str = None):
+    """Updates status, content, error, and completed_at timestamp of a research report."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    completed_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S') if status in ['COMPLETED', 'FAILED'] else None
+    cursor.execute("""
+        UPDATE research_reports
+        SET status = ?, content = ?, error = ?, completed_at = ?
+        WHERE id = ?
+    """, (status, content, error, completed_at, report_id))
+    conn.commit()
+    conn.close()
+
+def get_all_research_reports() -> list[dict]:
+    """Retrieves all research reports ordered by id DESC."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id, prompt, status, content, error, created_at, completed_at
+        FROM research_reports
+        ORDER BY id DESC
+    """)
+    rows = cursor.fetchall()
+    reports = [dict(row) for row in rows]
+    conn.close()
+    return reports
+
+def get_research_report_by_id(report_id: int) -> dict:
+    """Retrieves details of a single research report by ID."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id, prompt, status, content, error, created_at, completed_at
+        FROM research_reports
+        WHERE id = ?
+    """, (report_id,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def delete_research_report(report_id: int) -> bool:
+    """Deletes a research report from the database."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM research_reports WHERE id = ?", (report_id,))
+    success = cursor.rowcount > 0
+    conn.commit()
+    conn.close()
+    return success
+
 

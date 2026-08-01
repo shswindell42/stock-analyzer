@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QuantumTrade | Stock Portfolio & Technical Analyzer</title>
-    <meta name="description" content="Premium real-time technical analysis dashboard for stock portfolios featuring automated RSI, MACD, and SMA indicator alerts.">
+    <meta name="description"
+        content="Premium real-time technical analysis dashboard for stock portfolios featuring automated RSI, MACD, and SMA indicator alerts.">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Chart.js -->
@@ -18,6 +22,7 @@
     <!-- Vanilla Stylesheet -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
     <!-- Background visual assets -->
     <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -32,13 +37,17 @@
                 </div>
                 <span class="brand-name">QuantumTrade</span>
             </div>
-            
+
             <nav class="nav-menu">
                 <a href="#" class="nav-item active" id="nav-dashboard">
                     <i data-lucide="layout-dashboard"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="https://github.com" target="_blank" class="nav-item">
+                <a href="#" class="nav-item" id="nav-reports">
+                    <i data-lucide="file-text"></i>
+                    <span>Research Reports</span>
+                </a>
+                <a href="https://github.com/shswindell42/stock-analyzer" target="_blank" class="nav-item">
                     <i data-lucide="github"></i>
                     <span>Repository</span>
                 </a>
@@ -56,7 +65,8 @@
             <header class="header">
                 <div class="header-left">
                     <h1 id="main-heading">Portfolio Analyzer</h1>
-                    <p class="subtitle" id="sub-heading">Real-time technical indicators, buy/sell scoring, and charting insights.</p>
+                    <p class="subtitle" id="sub-heading">Real-time technical indicators, buy/sell scoring, and charting
+                        insights.</p>
                 </div>
                 <div class="header-right">
                     <div class="sync-info">
@@ -70,132 +80,223 @@
                 </div>
             </header>
 
-            <!-- Global Insights Metric Cards -->
-            <section class="metrics-grid" aria-label="Portfolio Summary Statistics">
-                <div class="metric-card" id="metric-total">
-                    <div class="metric-header">
-                        <span class="metric-label">Tracked Tickers</span>
-                        <div class="metric-icon-wrapper bg-blue-trans">
-                            <i data-lucide="bar-chart-3" class="text-blue"></i>
-                        </div>
-                    </div>
-                    <div class="metric-value" id="val-total-tickers">-</div>
-                    <div class="metric-footer text-muted">Active in portfolio</div>
-                </div>
-
-                <div class="metric-card" id="metric-buys">
-                    <div class="metric-header">
-                        <span class="metric-label">Buy Signals</span>
-                        <div class="metric-icon-wrapper bg-green-trans">
-                            <i data-lucide="arrow-up-right" class="text-green"></i>
-                        </div>
-                    </div>
-                    <div class="metric-value text-green" id="val-buy-signals">-</div>
-                    <div class="metric-footer text-green">Bullish alignment</div>
-                </div>
-
-                <div class="metric-card" id="metric-sells">
-                    <div class="metric-header">
-                        <span class="metric-label">Sell Signals</span>
-                        <div class="metric-icon-wrapper bg-red-trans">
-                            <i data-lucide="arrow-down-left" class="text-red"></i>
-                        </div>
-                    </div>
-                    <div class="metric-value text-red" id="val-sell-signals">-</div>
-                    <div class="metric-footer text-red">Bearish alignment</div>
-                </div>
-
-                <div class="metric-card" id="metric-holds">
-                    <div class="metric-header">
-                        <span class="metric-label">Hold / Neutral</span>
-                        <div class="metric-icon-wrapper bg-amber-trans">
-                            <i data-lucide="minus" class="text-amber"></i>
-                        </div>
-                    </div>
-                    <div class="metric-value text-amber" id="val-hold-signals">-</div>
-                    <div class="metric-footer text-amber">Consolidation range</div>
-                </div>
-            </section>
-
-            <!-- Dashboard Split Layout -->
-            <div class="dashboard-body">
-                <!-- Left Sidebar: Controls & Ticker Manager -->
-                <section class="controls-panel" aria-label="Portfolio Management">
-                    <div class="glass-panel add-ticker-panel">
-                        <h2>Add Stock Ticker</h2>
-                        <p class="panel-desc">Add a stock symbol to retrieve technical summaries immediately.</p>
-                        
-                        <form id="form-add-ticker" class="add-ticker-form">
-                            <div class="input-group">
-                                <i data-lucide="search" class="input-icon"></i>
-                                <input type="text" id="input-ticker" placeholder="e.g., TSLA, NVDA, AAPL" required autocomplete="off">
+            <!-- View 1: Dashboard View -->
+            <div id="view-dashboard" class="app-view active">
+                <!-- Global Insights Metric Cards -->
+                <section class="metrics-grid" aria-label="Portfolio Summary Statistics">
+                    <div class="metric-card" id="metric-total">
+                        <div class="metric-header">
+                            <span class="metric-label">Tracked Tickers</span>
+                            <div class="metric-icon-wrapper bg-blue-trans">
+                                <i data-lucide="bar-chart-3" class="text-blue"></i>
                             </div>
-                            <button type="submit" id="btn-add-ticker" class="btn btn-accent btn-full">
-                                <i data-lucide="plus"></i>
-                                <span>Add to Portfolio</span>
+                        </div>
+                        <div class="metric-value" id="val-total-tickers">-</div>
+                        <div class="metric-footer text-muted">Active in portfolio</div>
+                    </div>
+
+                    <div class="metric-card" id="metric-buys">
+                        <div class="metric-header">
+                            <span class="metric-label">Buy Signals</span>
+                            <div class="metric-icon-wrapper bg-green-trans">
+                                <i data-lucide="arrow-up-right" class="text-green"></i>
+                            </div>
+                        </div>
+                        <div class="metric-value text-green" id="val-buy-signals">-</div>
+                        <div class="metric-footer text-green">Bullish alignment</div>
+                    </div>
+
+                    <div class="metric-card" id="metric-sells">
+                        <div class="metric-header">
+                            <span class="metric-label">Sell Signals</span>
+                            <div class="metric-icon-wrapper bg-red-trans">
+                                <i data-lucide="arrow-down-left" class="text-red"></i>
+                            </div>
+                        </div>
+                        <div class="metric-value text-red" id="val-sell-signals">-</div>
+                        <div class="metric-footer text-red">Bearish alignment</div>
+                    </div>
+
+                    <div class="metric-card" id="metric-holds">
+                        <div class="metric-header">
+                            <span class="metric-label">Hold / Neutral</span>
+                            <div class="metric-icon-wrapper bg-amber-trans">
+                                <i data-lucide="minus" class="text-amber"></i>
+                            </div>
+                        </div>
+                        <div class="metric-value text-amber" id="val-hold-signals">-</div>
+                        <div class="metric-footer text-amber">Consolidation range</div>
+                    </div>
+                </section>
+
+                <!-- Dashboard Split Layout -->
+                <div class="dashboard-body">
+                    <!-- Left Sidebar: Controls & Ticker Manager -->
+                    <section class="controls-panel" aria-label="Portfolio Management">
+                        <div class="glass-panel add-ticker-panel">
+                            <h2>Add Stock Ticker</h2>
+                            <p class="panel-desc">Add a stock symbol to retrieve technical summaries immediately.</p>
+
+                            <form id="form-add-ticker" class="add-ticker-form">
+                                <div class="input-group">
+                                    <i data-lucide="search" class="input-icon"></i>
+                                    <input type="text" id="input-ticker" placeholder="e.g., TSLA, NVDA, AAPL" required
+                                        autocomplete="off">
+                                </div>
+                                <button type="submit" id="btn-add-ticker" class="btn btn-accent btn-full">
+                                    <i data-lucide="plus"></i>
+                                    <span>Add to Portfolio</span>
+                                </button>
+                            </form>
+
+                            <div class="popular-suggestions">
+                                <span class="suggestion-label">Quick Add:</span>
+                                <div class="suggestion-pills">
+                                    <button class="pill-btn" data-ticker="AAPL">AAPL</button>
+                                    <button class="pill-btn" data-ticker="MSFT">MSFT</button>
+                                    <button class="pill-btn" data-ticker="NVDA">NVDA</button>
+                                    <button class="pill-btn" data-ticker="TSLA">TSLA</button>
+                                    <button class="pill-btn" data-ticker="AMD">AMD</button>
+                                    <button class="pill-btn" data-ticker="COIN">COIN</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel guide-panel">
+                            <h3>Technical Signals Decoded</h3>
+                            <div class="guide-list">
+                                <div class="guide-item">
+                                    <span class="badge badge-buy">BUY</span>
+                                    <p>Favorable technical alignments, e.g. SMA20 > SMA50 (Bullish Crossover) or RSI <
+                                            30 (Oversold).</p>
+                                </div>
+                                <div class="guide-item">
+                                    <span class="badge badge-hold">HOLD</span>
+                                    <p>Consolidating range. Divergent indicator flags suggest waiting for clear momentum
+                                        breakouts.</p>
+                                </div>
+                                <div class="guide-item">
+                                    <span class="badge badge-sell">SELL</span>
+                                    <p>Bearish alignments, e.g. SMA20 < SMA50 (Death Crossover) or RSI> 70
+                                            (Overbought/Exhausted).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Right Side: Stocks Grid -->
+                    <section class="stocks-panel" aria-label="Tracked Stocks Grid">
+                        <div class="panel-header-bar">
+                            <h2>Active Portfolio Stocks</h2>
+                            <span class="stocks-count" id="lbl-stocks-count">0 stocks</span>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="grid-loading" class="grid-placeholder">
+                            <div class="spinner"></div>
+                            <p>Processing portfolio technical analytics...</p>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="grid-empty" class="grid-placeholder hidden">
+                            <i data-lucide="folder-open" class="empty-icon"></i>
+                            <p>Your portfolio is currently empty.</p>
+                            <p class="empty-sub">Add tickers in the sidebar to run technical models.</p>
+                        </div>
+
+                        <!-- Stock Cards Grid -->
+                        <div id="stocks-grid" class="stocks-grid hidden">
+                            <!-- Dynamic card insertions here -->
+                        </div>
+                    </section>
+                </div>
+            </div> <!-- End view-dashboard -->
+
+            <!-- View 2: Research Reports View -->
+            <div id="view-reports" class="app-view" style="display: none;">
+                <!-- Report Creation Form Card -->
+                <section class="report-creator-card card">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <h2 class="card-title"><i data-lucide="sparkles" class="text-purple"></i> Generate AI
+                                Research Report</h2>
+                            <p class="subtitle">Execute a multi-agent sequential workflow powered by Microsoft Agent
+                                Framework</p>
+                        </div>
+                    </div>
+                    <form id="form-create-report" class="report-form">
+                        <div class="form-group">
+                            <label for="input-report-prompt" class="form-label">Research Topic / Prompt</label>
+                            <textarea id="input-report-prompt" class="form-control prompt-textarea"
+                                placeholder="e.g. Research trends in semiconductor stocks, memory chip demand, and market analyst valuations..."
+                                rows="3" required></textarea>
+                        </div>
+                        <div class="prompt-suggestions">
+                            <span class="suggestion-label">Quick Prompts:</span>
+                            <button type="button" class="btn-suggestion"
+                                data-prompt="Research trends in semiconductor stocks and memory chip demand">Semiconductor
+                                Trends</button>
+                            <button type="button" class="btn-suggestion"
+                                data-prompt="Deep dive analysis on EV competition, Tesla margin pressures, and battery supply chains">EV
+                                Market & Tesla</button>
+                            <button type="button" class="btn-suggestion"
+                                data-prompt="Evaluate Big Tech AI capital expenditures, hyperscaler cloud growth, and ROI timelines">Big
+                                Tech AI CapEx</button>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" id="btn-submit-report" class="btn btn-primary btn-lg">
+                                <i data-lucide="play" class="btn-icon"></i>
+                                <span>Run Research Workflow</span>
                             </button>
-                        </form>
-
-                        <div class="popular-suggestions">
-                            <span class="suggestion-label">Quick Add:</span>
-                            <div class="suggestion-pills">
-                                <button class="pill-btn" data-ticker="AAPL">AAPL</button>
-                                <button class="pill-btn" data-ticker="MSFT">MSFT</button>
-                                <button class="pill-btn" data-ticker="NVDA">NVDA</button>
-                                <button class="pill-btn" data-ticker="TSLA">TSLA</button>
-                                <button class="pill-btn" data-ticker="AMD">AMD</button>
-                                <button class="pill-btn" data-ticker="COIN">COIN</button>
-                            </div>
                         </div>
+                    </form>
+                </section>
+
+                <!-- Reports Dashboard Section -->
+                <section class="reports-layout">
+                    <!-- Reports List Sidebar -->
+                    <div class="reports-sidebar card">
+                        <div class="card-header">
+                            <h3><i data-lucide="history"></i> Research History</h3>
+                            <span id="lbl-reports-count" class="badge badge-neutral">0</span>
+                        </div>
+                        <div id="reports-loading" class="spinner-container" style="display: none;">
+                            <div class="spinner"></div>
+                            <span>Loading reports...</span>
+                        </div>
+                        <div id="reports-empty" class="empty-state">
+                            <i data-lucide="file-question" class="empty-icon"></i>
+                            <p>No research reports generated yet. Enter a prompt above to start processing.</p>
+                        </div>
+                        <div id="reports-list" class="reports-list"></div>
                     </div>
 
-                    <div class="glass-panel guide-panel">
-                        <h3>Technical Signals Decoded</h3>
-                        <div class="guide-list">
-                            <div class="guide-item">
-                                <span class="badge badge-buy">BUY</span>
-                                <p>Favorable technical alignments, e.g. SMA20 > SMA50 (Bullish Crossover) or RSI < 30 (Oversold).</p>
+                    <!-- Report Viewer Main Panel -->
+                    <div class="report-viewer card">
+                        <div id="report-viewer-empty" class="empty-state">
+                            <i data-lucide="file-search" class="empty-icon-lg"></i>
+                            <h3>Select a Report to View</h3>
+                            <p>Choose any research report from the history list on the left to read its full sequential
+                                workflow contents.</p>
+                        </div>
+                        <div id="report-viewer-content" class="report-viewer-body" style="display: none;">
+                            <div class="report-header">
+                                <div class="report-header-top">
+                                    <span id="viewer-status-badge" class="badge">-</span>
+                                    <span id="viewer-timestamp" class="report-date">-</span>
+                                    <button id="btn-delete-report" class="btn-delete-icon" title="Delete Report">
+                                        <i data-lucide="trash-2"></i>
+                                    </button>
+                                </div>
+                                <h2 id="viewer-title" class="report-title">-</h2>
                             </div>
-                            <div class="guide-item">
-                                <span class="badge badge-hold">HOLD</span>
-                                <p>Consolidating range. Divergent indicator flags suggest waiting for clear momentum breakouts.</p>
-                            </div>
-                            <div class="guide-item">
-                                <span class="badge badge-sell">SELL</span>
-                                <p>Bearish alignments, e.g. SMA20 < SMA50 (Death Crossover) or RSI > 70 (Overbought/Exhausted).</p>
-                            </div>
+                            <div id="viewer-body" class="markdown-body"></div>
                         </div>
                     </div>
                 </section>
-
-                <!-- Right Side: Stocks Grid -->
-                <section class="stocks-panel" aria-label="Tracked Stocks Grid">
-                    <div class="panel-header-bar">
-                        <h2>Active Portfolio Stocks</h2>
-                        <span class="stocks-count" id="lbl-stocks-count">0 stocks</span>
-                    </div>
-
-                    <!-- Loading State -->
-                    <div id="grid-loading" class="grid-placeholder">
-                        <div class="spinner"></div>
-                        <p>Processing portfolio technical analytics...</p>
-                    </div>
-
-                    <!-- Empty State -->
-                    <div id="grid-empty" class="grid-placeholder hidden">
-                        <i data-lucide="folder-open" class="empty-icon"></i>
-                        <p>Your portfolio is currently empty.</p>
-                        <p class="empty-sub">Add tickers in the sidebar to run technical models.</p>
-                    </div>
-
-                    <!-- Stock Cards Grid -->
-                    <div id="stocks-grid" class="stocks-grid hidden">
-                        <!-- Dynamic card insertions here -->
-                    </div>
-                </section>
-            </div>
+            </div> <!-- End view-reports -->
         </main>
-    </div>
+    </div> <!-- End app-container -->
 
     <!-- Slide-out Drawer Panel for Stock Technical Detail -->
     <div id="detail-drawer" class="detail-drawer">
@@ -239,34 +340,49 @@
                 </div>
 
                 <!-- AI Agent Insights -->
-                <section class="ai-insights-section" aria-label="AI Analyst Insights" style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 20px;">
-                    <div class="glass-panel ai-summary-panel" style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
-                        <div class="ai-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <section class="ai-insights-section" aria-label="AI Analyst Insights"
+                    style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 20px;">
+                    <div class="glass-panel ai-summary-panel"
+                        style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                        <div class="ai-header"
+                            style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
                             <i data-lucide="sparkles" class="text-cyan"></i>
                             <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">AI Technical Consensus</h3>
                         </div>
-                        <p id="drawer-ai-summary" class="ai-summary-text" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">Analyzing technical indicators...</p>
+                        <p id="drawer-ai-summary" class="ai-summary-text"
+                            style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                            Analyzing technical indicators...</p>
                     </div>
 
-                    <div class="glass-panel ai-research-panel" style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
-                        <div class="ai-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                    <div class="glass-panel ai-research-panel"
+                        style="padding: 20px; border-radius: var(--radius-md); background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                        <div class="ai-header"
+                            style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
                             <i data-lucide="brain-circuit" class="text-purple"></i>
                             <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">AI Fundamental Research</h3>
                         </div>
                         <div class="ai-split-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                            <div class="ai-column ai-bull-col" style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(150, 85%, 42%, 0.03); border: 1px solid hsla(150, 85%, 42%, 0.1);">
-                                <div class="col-header text-green" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
+                            <div class="ai-column ai-bull-col"
+                                style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(150, 85%, 42%, 0.03); border: 1px solid hsla(150, 85%, 42%, 0.1);">
+                                <div class="col-header text-green"
+                                    style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
                                     <i data-lucide="trending-up" style="width: 16px; height: 16px;"></i>
                                     <h4 style="margin: 0; font-size: 0.9rem;">Bull Case</h4>
                                 </div>
-                                <div id="drawer-ai-bull" class="ai-case-list" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Researching growth drivers...</div>
+                                <div id="drawer-ai-bull" class="ai-case-list"
+                                    style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                                    Researching growth drivers...</div>
                             </div>
-                            <div class="ai-column ai-bear-col" style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(356, 85%, 53%, 0.03); border: 1px solid hsla(356, 85%, 53%, 0.1);">
-                                <div class="col-header text-red" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
+                            <div class="ai-column ai-bear-col"
+                                style="border-radius: var(--radius-sm); padding: 14px; background-color: hsla(356, 85%, 53%, 0.03); border: 1px solid hsla(356, 85%, 53%, 0.1);">
+                                <div class="col-header text-red"
+                                    style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; font-size: 0.9rem;">
                                     <i data-lucide="trending-down" style="width: 16px; height: 16px;"></i>
                                     <h4 style="margin: 0; font-size: 0.9rem;">Bear Case</h4>
                                 </div>
-                                <div id="drawer-ai-bear" class="ai-case-list" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">Researching risk factors...</div>
+                                <div id="drawer-ai-bear" class="ai-case-list"
+                                    style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                                    Researching risk factors...</div>
                             </div>
                         </div>
                     </div>
@@ -277,7 +393,8 @@
                     <div class="chart-wrapper">
                         <div class="chart-header">
                             <h3>Price & Moving Averages</h3>
-                            <span class="chart-desc">180-day Closing Price with 20-day (yellow) & 50-day (purple) SMA curves.</span>
+                            <span class="chart-desc">180-day Closing Price with 20-day (yellow) & 50-day (purple) SMA
+                                curves.</span>
                         </div>
                         <div class="canvas-container">
                             <canvas id="chart-price"></canvas>
@@ -287,7 +404,8 @@
                     <div class="chart-wrapper">
                         <div class="chart-header">
                             <h3>Relative Strength Index (RSI)</h3>
-                            <span class="chart-desc">14-day momentum boundary chart. Region below 30 is oversold; above 70 is overbought.</span>
+                            <span class="chart-desc">14-day momentum boundary chart. Region below 30 is oversold; above
+                                70 is overbought.</span>
                         </div>
                         <div class="canvas-container">
                             <canvas id="chart-rsi"></canvas>
@@ -387,7 +505,7 @@
                 </section>
             </div>
         </div>
-    </div>
+    </div> <!-- End detail-drawer -->
 
     <!-- Alert Notifications system -->
     <div id="notification-container" class="notification-container"></div>
@@ -398,4 +516,5 @@
         lucide.createIcons();
     </script>
 </body>
+
 </html>
