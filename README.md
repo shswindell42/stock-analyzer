@@ -2,7 +2,14 @@
 
 QuantumTrade is a premium, self-contained stock portfolio analyzer. It tracking user-defined stock tickers, fetches historical market data and company profiles from Yahoo Finance (`yfinance`), computes key technical indicators and corporate fundamentals, caches them in a local SQLite database, and visualizes them on a glassmorphic dashboard.
 
----
+
+## Presentation
+
+This repo is for a demo of using Microsoft Foundry to host agents used by the app. The app connects to the agents to get insights and recommendations for stocks, and the agents use this information to generate reports. This is accomplished using the azure-ai-projects library as well as the Microsoft Agent Framework.
+
+The presentation for this repo can be found here
+https://docs.google.com/presentation/d/1UuSnX8XSEAGjximSVUB3uMrM4JuLQbOdREOWQOeHzyE/edit?usp=sharing
+
 
 ## Key Features
 
