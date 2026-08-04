@@ -12,5 +12,7 @@ dependencies = [
     "numpy",
     "azure-ai-projects",
     "azure-identity",
-    "agent-framework>=1.12.1",
+    "agent-framework-core",
+    "agent-framework-foundry",
+    "agent-framework-orchestrations"
 ]
